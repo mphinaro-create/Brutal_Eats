@@ -1,0 +1,28 @@
+{
+  "name": "brutaleats-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nodemon server.js",
+    "start": "node server.js",
+    "seed": "node seed/seed.js"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "mongoose": "^9.13.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  },
+  "description": "1. Install the libraries: `npm install` 2. Copy `.env.example` to `.env` 3. Start MongoDB (Part 1, step 5 on the assignment page) 4. Add sample data: `npm run seed` 5. Start the server: `npm run dev` 6. Open http://localhost:3000/api/health",
+  "main": "server.js",
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
