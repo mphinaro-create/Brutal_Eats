@@ -22,7 +22,8 @@ const text = await readFile(new URL('./data.json', import.meta.url), 'utf8');
 
 // Turn id and date strings into real MongoDB ids and dates
 const data = JSON.parse(text, (key, value) => {
-  if (['_id', 'restaurant', 'driver', 'menuItem'].includes(key)) return new mongoose.Types.ObjectId(value);
+  if (['_id', 'restaurant', 'driver', 'menuItem'].includes(key))
+    return new mongoose.Types.ObjectId(value);
   if (key === 'createdAt' || key === 'updatedAt') return new Date(value);
   return value;
 });
@@ -32,7 +33,9 @@ const { db } = mongoose.connection;
 
 // Safety check: do not delete data in another project's database
 if (db.databaseName !== 'brutaleats') {
-  console.error(`Stopped. The database is "${db.databaseName}", not "brutaleats". Check MONGODB_URI.`);
+  console.error(
+    `Stopped. The database is "${db.databaseName}", not "brutaleats". Check MONGODB_URI.`,
+  );
   await mongoose.disconnect();
   process.exit(1);
 }
