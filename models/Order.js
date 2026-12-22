@@ -1,6 +1,7 @@
 // TODO: write the schema and model for Order (and the embedded OrderItem).
 // See Part 2 (Data models) on the assignment page.
 import mongoose from 'mongoose';
+import mongoosePaginate from 'mongoose-paginate-v2';
 
 const orderItemSchema = new mongoose.Schema(
   {
@@ -77,4 +78,5 @@ const orderSchema = new mongoose.Schema(
     timestamps: true,
   },
 );
+orderSchema.plugin(mongoosePaginate);
 export default mongoose.model('Order', orderSchema);

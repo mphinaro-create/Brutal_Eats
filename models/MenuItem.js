@@ -1,6 +1,7 @@
 // TODO: write the schema and model for MenuItem.
 // See Part 2 (Data models) on the assignment page.
 import mongoose from 'mongoose';
+import mongoosePaginate from 'mongoose-paginate-v2';
 
 const menuItemSchema = new mongoose.Schema(
   {
@@ -32,4 +33,5 @@ const menuItemSchema = new mongoose.Schema(
     timestamps: true,
   },
 );
+menuItemSchema.plugin(mongoosePaginate);
 export default mongoose.model('MenuItem', menuItemSchema);

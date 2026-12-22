@@ -1,6 +1,7 @@
 // TODO: write the schema and model for Review.
 // See Part 2 (Data models) on the assignment page.
 import mongoose from 'mongoose';
+import mongoosePaginate from 'mongoose-paginate-v2';
 
 const reviewSchema = new mongoose.Schema(
   {
@@ -31,4 +32,5 @@ const reviewSchema = new mongoose.Schema(
     timestamps: true,
   },
 );
+reviewSchema.plugin(mongoosePaginate);
 export default mongoose.model('Review', reviewSchema);

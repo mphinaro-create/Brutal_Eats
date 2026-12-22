@@ -5,6 +5,7 @@ import mongoose from 'mongoose';
 import logger from './middleware/logger.js';
 import errorHandler from './middleware/errorHandler.js';
 import restaurantRoutes from './routes/restaurantRoutes.js';
+import menuItemRoutes from './routes/menuItemRoutes.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -22,6 +23,7 @@ app.get('/api/health', (req, res) => {
 
 // TODO: import your routers from ./routes and use them here
 app.use('/api/restaurants', restaurantRoutes);
+app.use('/api/menu-items', menuItemRoutes);
 // TODO: add the "Route not found" handler
 // TODO: add your error handler (it must be last)
 app.use((req, res) => {
