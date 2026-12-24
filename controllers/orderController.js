@@ -1,1 +1,103 @@
 // TODO: write the controller functions. See Part 6, endpoints 11-15.
+import mongoose from 'mongoose';
+import Order from '../models/Order.js';
+import Restaurant from '../models/Restaurant.js';
+import MenuItem from '../models/MenuItem.js';
+
+const createError = (statusCode, message) => {
+  const error = new Error(message);
+  error.statusCode = statusCode;
+  return error;
+};
+
+const MAX_ITEMS = 50;
+
+export const createOrder = async (req, res) => {
+  const { customerName, customerPhone, restaurant, items } = req.body ?? {};
+
+  // 1) customer: check before touching the database
+  if (typeof customerName !== 'string' || customerName.trim() === '') {
+    throw createError(400, 'Customer name is required');
+  }
+  if (typeof customerPhone !== 'string' || customerPhone.trim() === '') {
+    throw createError(400, 'Customer phone is required');
+  }
+
+  // 2) restaurant id: right shape?
+  if (!mongoose.isValidObjectId(restaurant)) {
+    throw createError(400, 'Restaurant must be a valid id');
+  }
+
+  // 3) items: check the shape of every item, still no database
+  if (!Array.isArray(items) || items.length === 0) {
+    throw createError(400, 'Order needs at least one item');
+  }
+  if (items.length > MAX_ITEMS) {
+    throw createError(400, `An order can have at most ${MAX_ITEMS} items`);
+  }
+
+  for (const item of items) {
+    if (!item || typeof item !== 'object') {
+      throw createError(400, 'Each item must be an object');
+    }
+    if (!mongoose.isValidObjectId(item.menuItem)) {
+      throw createError(400, 'Menu item must be a valid id');
+    }
+    if (!Number.isInteger(item.quantity) || item.quantity < 1) {
+      throw createError(400, 'Quantity must be a whole number, 1 or more');
+    }
+  }
+
+  // 4) restaurant: must exist and be open (database call 1)
+  const foundRestaurant = await Restaurant.findById(restaurant);
+  if (!foundRestaurant) {
+    throw createError(404, 'Restaurant not found');
+  }
+  if (!foundRestaurant.isOpen) {
+    throw createError(400, 'Restaurant is closed');
+  }
+
+  // 5) get all menu items in ONE query (database call 2)
+  const ids = items.map((item) => item.menuItem);
+  const menuItems = await MenuItem.find({ _id: { $in: ids } });
+
+  // 6) build each order item from the database, never from the client
+  const orderItems = items.map((item) => {
+    const menuItem = menuItems.find((m) => m._id.equals(item.menuItem));
+
+    if (!menuItem) {
+      throw createError(404, 'Menu item not found');
+    }
+    if (!menuItem.restaurant.equals(foundRestaurant._id)) {
+      throw createError(400, `${menuItem.name} is not from this restaurant`);
+    }
+    if (!menuItem.isAvailable) {
+      throw createError(400, `${menuItem.name} is not available`);
+    }
+
+    return {
+      menuItem: menuItem._id,
+      name: menuItem.name,
+      price: menuItem.price,
+      quantity: item.quantity,
+    };
+  });
+
+  // 7) total = sum of price × quantity, rounded to 2 decimals
+  let sum = 0;
+  for (const item of orderItems) {
+    sum += item.price * item.quantity;
+  }
+  const total = Math.round(sum * 100) / 100;
+
+  // 8) save. status is not sent: the schema default makes it 'pending'
+  const order = await Order.create({
+    customerName,
+    customerPhone,
+    restaurant: foundRestaurant._id,
+    items: orderItems,
+    total,
+  });
+
+  res.status(201).json({ success: true, data: order });
+};

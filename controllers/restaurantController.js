@@ -4,35 +4,20 @@ import MenuItem from '../models/MenuItem.js';
 import Order from '../models/Order.js';
 import Review from '../models/Review.js';
 
-const CATEGORIES = ['khmer', 'chinese', 'fast-food', 'drinks', 'other'];
-const SORTS = ['rating', '-rating', 'name'];
-
 export const getAllRestaurants = async (req, res) => {
-  const { category, search, sort } = req.query;
+  // category, search and sort are already checked by restaurantQueryRules + validate
+  const { category, search } = req.query;
   const filter = {};
 
-  // 1) category: must be one of the 5 categories
-  if (category !== undefined) {
-    if (!CATEGORIES.includes(category)) {
-      const error = new Error(`category must be one of: ${CATEGORIES.join(', ')}`);
-      error.statusCode = 400;
-      throw error;
-    }
+  if (category) {
     filter.category = category;
   }
 
-  // 2) search: part of the name, big or small letters
-  if (typeof search === 'string' && search !== '') {
+  // search: part of the name, big or small letters
+  if (search) {
     // escape characters like ( . * so they are read as normal text
     const safeSearch = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     filter.name = { $regex: safeSearch, $options: 'i' };
-  }
-
-  // 3) sort: only rating, -rating or name
-  if (sort !== undefined && !SORTS.includes(sort)) {
-    const error = new Error(`sort must be one of: ${SORTS.join(', ')}`);
-    error.statusCode = 400;
-    throw error;
   }
 
   const result = await Restaurant.paginate(filter, req.pagination);
