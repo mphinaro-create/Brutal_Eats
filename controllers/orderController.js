@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import Order from '../models/Order.js';
 import Restaurant from '../models/Restaurant.js';
 import MenuItem from '../models/MenuItem.js';
+import Driver from '../models/Driver.js';
 
 const createError = (statusCode, message) => {
   const error = new Error(message);
@@ -11,7 +12,7 @@ const createError = (statusCode, message) => {
 };
 
 const MAX_ITEMS = 50;
-
+const STATUSES = ['pending', 'preparing', 'delivered', 'cancelled'];
 export const createOrder = async (req, res) => {
   const { customerName, customerPhone, restaurant, items } = req.body ?? {};
 
@@ -100,4 +101,120 @@ export const createOrder = async (req, res) => {
   });
 
   res.status(201).json({ success: true, data: order });
+};
+// 12. GET /api/orders
+export const getAllOrders = async (req, res) => {
+  const { status, customerPhone, restaurant } = req.query;
+  const filter = {};
+
+  if (status !== undefined) {
+    if (!STATUSES.includes(status)) {
+      throw createError(400, 'Invalid status');
+    }
+    filter.status = status;
+  }
+
+  if (customerPhone !== undefined) {
+    filter.customerPhone = customerPhone;
+  }
+
+  if (restaurant !== undefined) {
+    if (!mongoose.isValidObjectId(restaurant)) {
+      throw createError(400, 'Invalid restaurant id');
+    }
+    filter.restaurant = restaurant;
+  }
+  const result = await Order.paginate(filter, {
+    ...req.pagination,
+    sort: '-createdAt',
+    populate: [
+      { path: 'restaurant', select: 'name phone' },
+      { path: 'driver', select: 'name phone' },
+    ],
+  });
+  res.status(200).json({
+    success: true,
+    data: result.docs,
+    pagination: {
+      page: result.page,
+      limit: result.limit,
+      total: result.totalDocs,
+      totalPages: result.totalPages,
+      hasNextPage: result.hasNextPage,
+      hasPrevPage: result.hasPrevPage,
+    },
+  });
+};
+
+// 13. GET /api/orders/:id
+export const getOrder = async (req, res) => {
+  const order = await Order.findById(req.params.id)
+    .populate('restaurant', 'name phone')
+    .populate('driver', 'name phone');
+
+  if (!order) {
+    throw createError(404, 'Order not found');
+  }
+
+  res.status(200).json({ success: true, data: order });
+};
+
+// The order lifecycle: current status -> statuses it can change to
+const NEXT_STATUSES = {
+  pending: ['preparing', 'cancelled'],
+  preparing: ['delivered'],
+  delivered: [],
+  cancelled: [],
+};
+
+// 14. PATCH /api/orders/:id/status
+export const updateOrderStatus = async (req, res) => {
+  const { status } = req.body ?? {};
+
+  if (!STATUSES.includes(status)) {
+    throw createError(400, 'Invalid status');
+  }
+
+  const order = await Order.findById(req.params.id);
+  if (!order) {
+    throw createError(404, 'Order not found');
+  }
+
+  if (!NEXT_STATUSES[order.status].includes(status)) {
+    throw createError(
+      400,
+      `Cannot change status from ${order.status} to ${status}`,
+    );
+  }
+
+  order.status = status;
+  await order.save();
+
+  // the order is finished, so its driver is free again
+  if (order.driver && ['delivered', 'cancelled'].includes(status)) {
+    await Driver.findByIdAndUpdate(order.driver, { isAvailable: true });
+  }
+
+  res.status(200).json({ success: true, data: order });
+};
+
+// 15. DELETE /api/orders/:id
+export const deleteOrder = async (req, res) => {
+  const order = await Order.findById(req.params.id);
+  if (!order) {
+    throw createError(404, 'Order not found');
+  }
+
+  if (!['pending', 'cancelled'].includes(order.status)) {
+    throw createError(400, 'Only pending or cancelled orders can be deleted');
+  }
+
+  await order.deleteOne();
+
+  // only for pending: the driver of a cancelled order may have a new order now
+  if (order.status === 'pending' && order.driver) {
+    await Driver.findByIdAndUpdate(order.driver, { isAvailable: true });
+  }
+
+  res.status(204).end();
 };

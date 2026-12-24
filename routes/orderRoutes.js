@@ -1,9 +1,20 @@
-// TODO: create the router. See Part 6, endpoints 11-15.
+// Part 6, endpoints 11-15.
 import express from 'express';
-import { createOrder } from '../controllers/orderController.js';
+import pagination from '../middleware/pagination.js';
+import {
+  createOrder,
+  getAllOrders,
+  getOrder,
+  updateOrderStatus,
+  deleteOrder,
+} from '../controllers/orderController.js';
 
 const router = express.Router();
 
-router.post('/', createOrder); //11
+router.post('/', createOrder); // 11
+router.get('/', pagination, getAllOrders); // 12
+router.get('/:id', getOrder); // 13
+router.patch('/:id/status', updateOrderStatus); // 14
+router.delete('/:id', deleteOrder); // 15
 
 export default router;
