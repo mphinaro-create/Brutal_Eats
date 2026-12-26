@@ -937,6 +937,181 @@
             "url": "{{baseUrl}}/api/restaurants/66a1f0c2a4b3c2d1e0f09999"
           },
           "response": []
+        },
+        {
+          "name": "Limit is too big (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('The error message is correct', () => { const body = pm.response.json(); pm.expect(body.success).to.eql(false); pm.expect(body.error).to.eql(\"Limit must be between 1 and 100\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/restaurants?limit=101"
+          },
+          "response": []
+        },
+        {
+          "name": "minPrice is not a number (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('The error message is correct', () => { const body = pm.response.json(); pm.expect(body.success).to.eql(false); pm.expect(body.error).to.eql(\"minPrice must be a number\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/menu-items?minPrice=abc"
+          },
+          "response": []
+        },
+        {
+          "name": "Order status is wrong (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('The error message is correct', () => { const body = pm.response.json(); pm.expect(body.success).to.eql(false); pm.expect(body.error).to.eql(\"Invalid status\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/orders?status=flying"
+          },
+          "response": []
+        },
+        {
+          "name": "Vehicle is wrong (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('The error message is correct', () => { const body = pm.response.json(); pm.expect(body.success).to.eql(false); pm.expect(body.error).to.eql(\"Invalid vehicle\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/drivers?vehicle=boat"
+          },
+          "response": []
+        },
+        {
+          "name": "Order without items (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                  "pm.test('The error message is correct', () => { const body = pm.response.json(); pm.expect(body.success).to.eql(false); pm.expect(body.error).to.eql(\"Order needs at least one item\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"Sokha\",\n  \"customerPhone\": \"098765432\",\n  \"restaurant\": \"66a1f0c2a4b3c2d1e0f09999\",\n  \"items\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/orders"
+          },
+          "response": []
+        },
+        {
+          "name": "No driver has this id (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('The error message is correct', () => { const body = pm.response.json(); pm.expect(body.success).to.eql(false); pm.expect(body.error).to.eql(\"Driver not found\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isAvailable\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/drivers/66a1f0c2a4b3c2d1e0f09999"
+          },
+          "response": []
+        },
+        {
+          "name": "Unknown route (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', () => pm.response.to.have.status(404));",
+                  "pm.test('The error message is correct', () => { const body = pm.response.json(); pm.expect(body.success).to.eql(false); pm.expect(body.error).to.eql(\"Route not found\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/pizza"
+          },
+          "response": []
         }
       ]
     }

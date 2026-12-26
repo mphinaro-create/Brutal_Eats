@@ -218,3 +218,64 @@ export const deleteOrder = async (req, res) => {
 
   res.status(204).end();
 };
+
+// 25. PATCH /api/orders/:id/driver
+export const assignDriver = async (req, res) => {
+  const { driver: driverId } = req.body ?? {};
+
+  if (!mongoose.isValidObjectId(driverId)) {
+    throw createError(400, 'Driver must be a valid id');
+  }
+
+  // 1) the order: exists, not finished, no driver yet
+  const order = await Order.findById(req.params.id);
+  if (!order) {
+    throw createError(404, 'Order not found');
+  }
+  if (!['pending', 'preparing'].includes(order.status)) {
+    throw createError(400, `Cannot assign a driver to a ${order.status} order`);
+  }
+  if (order.driver) {
+    throw createError(400, 'This order already has a driver');
+  }
+
+  // 2) the driver: exists
+  const driver = await Driver.findById(driverId);
+  if (!driver) {
+    throw createError(404, 'Driver not found');
+  }
+
+  // 3) take the driver only if still free: check and change in ONE step,
+  //    so two orders can never take the same driver at the same time
+  const takenDriver = await Driver.findOneAndUpdate(
+    { _id: driver._id, isAvailable: true },
+    { isAvailable: false },
+  );
+  if (!takenDriver) {
+    throw createError(400, 'Driver is not available');
+  }
+
+  // 4) ដាក់ driver ចូល order តែពេល order នៅគ្មាន driver
+  //    ពិនិត្យ និងកែក្នុងជំហានតែមួយ ព្រោះ request 2 អាចមកព្រមគ្នា
+  const updatedOrder = await Order.findOneAndUpdate(
+    // ក) លក្ខខណ្ឌ: រក order ដែលត្រូវទាំង 3 ចំណុច
+    {
+      _id: order._id, // order នេះ
+      driver: null, // នៅគ្មាន driver
+      status: { $in: ['pending', 'preparing'] }, // មិនទាន់ចប់
+    },
+    // ខ) ការកែ: ដាក់ id របស់ driver
+    { driver: driver._id },
+    // គ) យក order ក្រោយកែ មិនមែនមុនកែ
+    { returnDocument: 'after' },
+  ).populate('driver', 'name phone'); // id → { _id, name, phone }
+
+  // null = រកមិនឃើញ ព្រោះ request ផ្សេងបានយក order នេះមុន
+  if (!updatedOrder) {
+    // ដោះលែង driver ដែលជំហាន 3 បានយក បើមិនដូច្នេះគាត់ជាប់ «រវល់» រហូត
+    await Driver.findByIdAndUpdate(driver._id, { isAvailable: true });
+    throw createError(400, 'This order already has a driver');
+  }
+
+  res.status(200).json({ success: true, data: updatedOrder });
+};

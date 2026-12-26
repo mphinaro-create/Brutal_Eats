@@ -2,12 +2,12 @@
 // See Part 3 (Response format).
 
 export default function errorHandler(err, req, res, next) {
-  let statusCode = err.statusCode || 500;
+  let statusCode = err.statusCode || err.status || 500;
   let message = err.message || 'Server error';
 
   if (err.name === 'CastError') {
     statusCode = 400;
-    message = `Invalid ${err.path}: ${err.value}`;
+    message = err.path === '_id' ? 'Invalid id' : `Invalid ${err.path}`;
   }
 
   if (err.name === 'ValidationError') {
@@ -20,7 +20,7 @@ export default function errorHandler(err, req, res, next) {
   if (err.code === 11000) {
     statusCode = 400;
     const field = Object.keys(err.keyValue)[0];
-    message = `${field} already exists`;
+    message = `${field[0].toUpperCase()}${field.slice(1)} already exists`;
   }
   
   res.status(statusCode).json({

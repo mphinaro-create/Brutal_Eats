@@ -7,16 +7,16 @@ const SORTS = ['rating', '-rating', 'name'];
 export const restaurantQueryRules = [
   query('category')
     .optional()
-    .isIn(CATEGORIES)
+    .custom((value) => CATEGORIES.includes(value))
     .withMessage(`category must be one of: ${CATEGORIES.join(', ')}`),
 
   query('search')
     .optional()
-    .isString()
+    .custom((value) => typeof value === 'string' && !value.includes('\0'))
     .withMessage('search must be text'),
 
   query('sort')
     .optional()
-    .isIn(SORTS)
+    .custom((value) => SORTS.includes(value))
     .withMessage(`sort must be one of: ${SORTS.join(', ')}`),
 ];

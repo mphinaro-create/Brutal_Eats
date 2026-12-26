@@ -22,6 +22,7 @@ const restaurantSchema = new mongoose.Schema(
     address: {
       type: String,
       required: [true, 'Address is required'],
+      trim: true,
     },
     phone: {
       type: String,

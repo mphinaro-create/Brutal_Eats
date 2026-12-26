@@ -1,7 +1,7 @@
 export default function pagination(req, res, next) {
   const page = Number(req.query.page ?? 1);
   const limit = Number(req.query.limit ?? 10);
-  if (!Number.isInteger(page) || page < 1) {
+  if (!Number.isSafeInteger(page) || page < 1) {
     return res.status(400).json({
       success: false,
       error: 'Page must be 1 or more',

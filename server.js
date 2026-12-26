@@ -8,6 +8,7 @@ import restaurantRoutes from './routes/restaurantRoutes.js';
 import menuItemRoutes from './routes/menuItemRoutes.js';
 import orderRoutes from './routes/orderRoutes.js';
 import reviewRoutes, { restaurantReviewRoutes } from './routes/reviewRoutes.js';
+import driverRoutes from './routes/driverRoutes.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -16,22 +17,21 @@ const PORT = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json());
-// TODO: add your logger middleware
 app.use(logger);
 // Test route
 app.get('/api/health', (req, res) => {
   res.json({ success: true, data: 'API is running' });
 });
 
-// TODO: import your routers from ./routes and use them here
+// Routers
 app.use('/api/restaurants', restaurantRoutes);
 app.use('/api/menu-items', menuItemRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/restaurants/:restaurantId/reviews', restaurantReviewRoutes);
 app.use('/api/reviews', reviewRoutes);
-// TODO: add the "Route not found" handler
+app.use('/api/drivers', driverRoutes);
 
-// TODO: add your error handler (it must be last)
+// Route not found, then the error handler (it must be last)
 app.use((req, res) => {
   res.status(404).json({
     success: false,
