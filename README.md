@@ -3,7 +3,7 @@
 ## Live links
 
 - API: https://brutaleats-api.onrender.com/api/health
-- App: https://brutaleats-phinaro.netlify.app
+- App: https://dikdol.netlify.app
 
 The backend uses a free plan and sleeps when nobody uses it. The first request can take about one minute.
 
