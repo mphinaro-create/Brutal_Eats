@@ -1,5 +1,12 @@
 # BrutalEats API
 
+## Live links
+
+- API: https://brutaleats-api.onrender.com/api/health
+- App: https://brutaleats-phinaro.netlify.app
+
+The backend uses a free plan and sleeps when nobody uses it. The first request can take about one minute.
+
 ## How to run
 
 1. Install the libraries: `npm install`
@@ -10,6 +17,16 @@
 6. Open http://localhost:3000/api/health
 
 `npm run seed` deletes all data in the five collections, then adds the sample data again.
+
+## Put the API online (MongoDB Atlas + Render)
+
+1. In MongoDB Atlas: create a free cluster and a database user, and allow access from `0.0.0.0/0`
+2. In `.env`, set `MONGODB_URI` to the Atlas address, with `/brutaleats` before the `?`
+3. Add the sample data to Atlas: `npm run seed`
+4. In Render: New > Web Service, then choose this repository
+5. Build command: `npm install`. Start command: `npm start`
+6. Add the environment variable `MONGODB_URI` (the Atlas address). Do not add `PORT`: Render sets it
+7. Open `/api/health` on the Render address
 
 ## Postman
 
