@@ -17,12 +17,20 @@ export default function errorHandler(err, req, res, next) {
       .join(', ');
   }
 
-  if (err.code === 11000) {
+  if (err.code === 11000 && err.keyPattern?.email) {
+    statusCode = 409;
+    message = 'Email is already registered';
+  } else if (err.code === 11000) {
     statusCode = 400;
     const field = Object.keys(err.keyValue)[0];
     message = `${field[0].toUpperCase()}${field.slice(1)} already exists`;
   }
-  
+
+  if (['JsonWebTokenError', 'TokenExpiredError'].includes(err.name)) {
+    statusCode = 401;
+    message = 'Your sign-in is old or wrong. Sign in again';
+  }
+
   res.status(statusCode).json({
     success: false,
     error: message,

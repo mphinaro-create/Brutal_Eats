@@ -9,10 +9,15 @@ import menuItemRoutes from './routes/menuItemRoutes.js';
 import orderRoutes from './routes/orderRoutes.js';
 import reviewRoutes, { restaurantReviewRoutes } from './routes/reviewRoutes.js';
 import driverRoutes from './routes/driverRoutes.js';
+import authRoutes from './routes/authRoutes.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+if (!process.env.JWT_SECRET) {
+  console.error('JWT_SECRET is missing in .env');
+  process.exit(1);
+}
 // Middleware
 
 app.use(cors());
@@ -30,7 +35,7 @@ app.use('/api/orders', orderRoutes);
 app.use('/api/restaurants/:restaurantId/reviews', restaurantReviewRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/drivers', driverRoutes);
-
+app.use('/api/auth', authRoutes);
 // Route not found, then the error handler (it must be last)
 app.use((req, res) => {
   res.status(404).json({
