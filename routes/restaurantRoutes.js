@@ -10,12 +10,12 @@ import {
   replaceRestaurant,
   deleteRestaurant,
 } from '../controllers/restaurantController.js';
-
+import { authenticate, can } from '../middleware/auth.js';
 const router = express.Router();
 router.get('/', restaurantQueryRules, validate, pagination, getAllRestaurants);
 router.get('/:id', getRestaurant);
-router.post('/', createRestaurant);
-router.put('/:id', replaceRestaurant);
-router.delete('/:id', deleteRestaurant);
+router.post('/', authenticate, can('restaurant:write'), createRestaurant);
+router.put('/:id', authenticate, can('restaurant:write'), replaceRestaurant);
+router.delete('/:id', authenticate, can('restaurant:delete'), deleteRestaurant);
 
 export default router;

@@ -9,8 +9,11 @@ import {
   updateDriver,
   deleteDriver,
 } from '../controllers/driverController.js';
+import { authenticate, can } from '../middleware/auth.js';
 
 const router = express.Router();
+
+router.use(authenticate, can('driver:manage'));
 
 router.get('/', driverQueryRules, validate, pagination, getAllDrivers); // 21
 router.post('/', createDriver); // 22

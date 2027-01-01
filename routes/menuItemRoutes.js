@@ -8,13 +8,14 @@ import {
   updateMenuItem,
   deleteMenuItem,
 } from '../controllers/menuItemController.js';
+import { authenticate, can } from '../middleware/auth.js';
 
 const router = express.Router();
 
 router.get('/', pagination, getAllMenuItems); // 6
 router.get('/:id', getMenuItem); // 7
-router.post('/', createMenuItem); // 8
-router.patch('/:id', updateMenuItem); // 9
-router.delete('/:id', deleteMenuItem); // 10
+router.post('/', authenticate, can('menu:write'), createMenuItem); // 8
+router.patch('/:id', authenticate, can('menu:write'), updateMenuItem); // 9
+router.delete('/:id', authenticate, can('menu:write'), deleteMenuItem); // 10
 
 export default router;
